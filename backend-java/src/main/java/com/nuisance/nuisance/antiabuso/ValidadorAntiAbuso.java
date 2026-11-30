@@ -1,6 +1,7 @@
 package com.nuisance.nuisance.antiabuso;
 
 import com.nuisance.nuisance.dto.SolicitudReporte;
+import com.nuisance.nuisance.exception.ReglaAntiAbusoException;
 import com.nuisance.nuisance.model.IntentoEnvio;
 import com.nuisance.nuisance.repository.IntentoEnvioRepository;
 import org.springframework.stereotype.Component;
@@ -18,19 +19,18 @@ public class ValidadorAntiAbuso {
     }
 
     public void validar(SolicitudReporte solicitud, String ipHash) {
+    for (ReglaAntiAbuso regla : reglas) {
         try {
-            for (ReglaAntiAbuso regla : reglas) {
-                regla.validar(solicitud, ipHash);
-            }
-        } catch (RuntimeException ex) {
-            IntentoEnvio intentomalo = new IntentoEnvio();
-            intentomalo.setIpHash(ipHash);
-            intentomalo.setResultado("RECHAZADO");
-            intentoRepository.save(intentomalo);
+            regla.validar(solicitud, ipHash);
+        } catch (ReglaAntiAbusoException | IllegalArgumentException ex) {
+            IntentoEnvio intentoRechazado = new IntentoEnvio();
+            intentoRechazado.setIpHash(ipHash);
+            intentoRechazado.setResultado(regla.codigoRechazo());
+            intentoRepository.save(intentoRechazado);
             throw ex;
         }
     }
-
+}
     public void registrarPermitido(String ipHash) {
         IntentoEnvio intentobien = new IntentoEnvio();
         intentobien.setIpHash(ipHash);

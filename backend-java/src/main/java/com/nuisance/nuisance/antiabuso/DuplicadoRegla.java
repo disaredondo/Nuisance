@@ -35,6 +35,10 @@ public class DuplicadoRegla implements ReglaAntiAbuso {
 
         if (duplicado) {
             throw new IllegalArgumentException("Ya existe un reporte idéntico en esta misma zona en las últimas 24 horas.");
+            }
         }
+        @Override
+        public String codigoRechazo() {
+            return "RECHAZADO_DUPLICADO";
     }
 }

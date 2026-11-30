@@ -15,5 +15,8 @@ public class SolicitudReporte {
     private Boolean contenedorDesbordado;
     private String tipoElemento;
     private Boolean peligroInminente;
-    private String campoTrampa;
+    
+    // Campo trampa oculto (Honeypot) para detectar bots
+    private String website;
+
 }

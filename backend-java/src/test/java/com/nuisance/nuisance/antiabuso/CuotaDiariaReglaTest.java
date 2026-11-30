@@ -10,6 +10,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -27,6 +28,9 @@ class CuotaDiariaReglaTest {
 
     @Test
     void debeBloquearAlAlcanzar15Intentos() {
+        when(repository.findFirstByIpHashAndResultadoOrderByFechaDesc("hash123", "BLOQUEADO"))
+            .thenReturn(Optional.empty());
+
         when(repository.countByIpHashAndResultadoAndFechaAfter(
             eq("hash123"), eq("PERMITIDO"), any(LocalDateTime.class)
         )).thenReturn(15L);
@@ -41,6 +45,9 @@ class CuotaDiariaReglaTest {
 
     @Test
     void debePermitirConMenosDe15Intentos() {
+        when(repository.findFirstByIpHashAndResultadoOrderByFechaDesc("hash123", "BLOQUEADO"))
+            .thenReturn(Optional.empty());
+
         when(repository.countByIpHashAndResultadoAndFechaAfter(
             eq("hash123"), eq("PERMITIDO"), any(LocalDateTime.class)
         )).thenReturn(14L);

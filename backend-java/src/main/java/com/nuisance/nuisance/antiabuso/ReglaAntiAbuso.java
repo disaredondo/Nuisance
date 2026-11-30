@@ -4,7 +4,12 @@ import com.nuisance.nuisance.dto.SolicitudReporte;
 
 /**
  * ReglaAntiAbuso
+
  */
 public interface ReglaAntiAbuso {
-    void validar(SolicitudReporte solicitud,String ipHash);
+    void validar(SolicitudReporte solicitud, String ipHash);
+
+    default String codigoRechazo() {
+        return "RECHAZADO";
+    }
 }

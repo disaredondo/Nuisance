@@ -7,18 +7,17 @@ import com.nuisance.nuisance.repository.IntentoEnvioRepository;
 import com.nuisance.nuisance.exception.ReglaAntiAbusoException;
 import java.time.LocalDateTime;
 
-
-
 @Component
 @Order(2)
-public class CooldownRegla implements ReglaAntiAbuso{
+public class CooldownRegla implements ReglaAntiAbuso {
 
-    private final IntentoEnvioRepository  repository;
+    private final IntentoEnvioRepository repository;
 
     public CooldownRegla(IntentoEnvioRepository repository) {
-    this.repository = repository;
-}
-   @Override
+        this.repository = repository;
+    }
+
+    @Override
     public void validar(SolicitudReporte solicitud, String ipHash) {
         repository.findFirstByIpHashAndResultadoOrderByFechaDesc(ipHash, "PERMITIDO")
             .ifPresent(ultimo -> {
@@ -31,5 +30,10 @@ public class CooldownRegla implements ReglaAntiAbuso{
                     );
                 }
             });
+    } //
+
+    @Override
+    public String codigoRechazo() {
+        return "RECHAZADO_COOLDOWN";
     }
 }

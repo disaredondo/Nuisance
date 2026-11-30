@@ -27,14 +27,12 @@ class CooldownReglaTest {
 
     @Test
     void debeBloquearSiHanPasadoMenosDe5Minutos() {
-        // 1. Preparamos un intento permitido ocurrido hace 2 minutos
         IntentoEnvio intentoReciente = new IntentoEnvio();
         intentoReciente.setFecha(LocalDateTime.now().minusMinutes(2));
 
         when(repository.findFirstByIpHashAndResultadoOrderByFechaDesc("hash123", "PERMITIDO"))
             .thenReturn(Optional.of(intentoReciente));
 
-        // 2. Ejecutamos y verificamos que lanza ReglaAntiAbusoException con ~180s de espera
         ReglaAntiAbusoException ex = assertThrows(
             ReglaAntiAbusoException.class,
             () -> regla.validar(new SolicitudReporte(), "hash123")
