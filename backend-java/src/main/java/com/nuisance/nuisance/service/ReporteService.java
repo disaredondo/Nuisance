@@ -1,56 +1,34 @@
 package com.nuisance.nuisance.service;
 
-import com.nuisance.nuisance.antiabuso.ReglaAntiAbuso;
+import com.nuisance.nuisance.antiabuso.ValidadorAntiAbuso;
 import com.nuisance.nuisance.dominio.*;
 import com.nuisance.nuisance.dto.SolicitudReporte;
-import com.nuisance.nuisance.model.IntentoEnvio;
-import com.nuisance.nuisance.model.Reporte;                                             
-import com.nuisance.nuisance.repository.IntentoEnvioRepository;
-import com.nuisance.nuisance.repository.ReporteRepository;                      // parte 1 mñm termino D:
+import com.nuisance.nuisance.model.Reporte;
+import com.nuisance.nuisance.repository.ReporteRepository;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
 public class ReporteService {
 
     private final ReporteRepository repository;
-    private final IntentoEnvioRepository intentoRepository;
-    private final List<ReglaAntiAbuso> reglas;
+    private final ValidadorAntiAbuso validadorAntiAbuso;
 
     public ReporteService(
             ReporteRepository repository,
-            IntentoEnvioRepository intentoRepository,
-            List<ReglaAntiAbuso> reglas) {
+            ValidadorAntiAbuso validadorAntiAbuso) {
         this.repository = repository;
-        this.intentoRepository = intentoRepository;
-        this.reglas = reglas;
+        this.validadorAntiAbuso = validadorAntiAbuso;
     }
 
-public Reporte crearReporte(SolicitudReporte solicitud, String ipHash) {
-    
-    if (solicitud.getCategoria() == null || solicitud.getCategoria().isBlank()) {
-        throw new IllegalArgumentException("La categoria es obligatoria ");
+    public Reporte crearReporte(SolicitudReporte solicitud, String ipHash) {
+        if (solicitud.getCategoria() == null || solicitud.getCategoria().isBlank()) {
+            throw new IllegalArgumentException("La categoria es obligatoria");
         }
 
-    //INICIO DE TRY Y CATCH (ES EL PATRON STRATEGY >:)
-        try {
-            for (ReglaAntiAbuso regla : reglas) {
-                regla.validar(solicitud,ipHash);
-            }
-            IntentoEnvio intentobien = new IntentoEnvio();
-            intentobien.setIpHash(ipHash);
-            intentobien.setResultado("PERMITIDO");
-            intentoRepository.save(intentobien);
-        } catch (RuntimeException ex) {
-            IntentoEnvio intentomal = new IntentoEnvio();
-            intentomal.setIpHash(ipHash);
-            intentomal.setResultado("RECHAZADO");
-            intentoRepository.save(intentomal);
-            throw ex;
-        }
+        // 1. Pasa el filtro anti-abuso (si falla algo, lanza excepción y registra RECHAZADO)
+        validadorAntiAbuso.validar(solicitud, ipHash);
 
-        //bye bye patron
-
+        // 2. Construye y valida el objeto de dominio
         Ubicacion ubicacion = new Ubicacion(
             solicitud.getLatitud(),
             solicitud.getLongitud()
@@ -77,16 +55,20 @@ public Reporte crearReporte(SolicitudReporte solicitud, String ipHash) {
             default -> throw new IllegalArgumentException("Categoria no valida, ingrese una correcta: " + solicitud.getCategoria());
         };
 
-        //NO TOQUES ESTA PARTEEEE
         reporteDominio.validar();
 
+        // 3. Guarda el reporte en PostgreSQL y registra el intento como PERMITIDO
         Reporte entidad = new Reporte();
         entidad.setCategoria(reporteDominio.categoria());
-        entidad.setDescripcion(reporteDominio.getDescripcion());
+        entidad.setDescripcion(reporteDominio.getDescripcion().trim());
         entidad.setUbicacion(reporteDominio.getUbicacion());
         entidad.setEstado(reporteDominio.getEstado());
         entidad.setDetallesJson(reporteDominio.detalles());
 
-        return repository.save(entidad);
+        Reporte guardado = repository.save(entidad);
+
+        validadorAntiAbuso.registrarPermitido(ipHash);
+
+        return guardado;
     }
 }

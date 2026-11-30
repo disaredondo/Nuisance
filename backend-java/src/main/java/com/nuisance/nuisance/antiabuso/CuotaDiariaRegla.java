@@ -4,6 +4,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import com.nuisance.nuisance.dto.SolicitudReporte;
 import com.nuisance.nuisance.repository.IntentoEnvioRepository;
+import com.nuisance.nuisance.exception.ReglaAntiAbusoException;
 import java.time.LocalDateTime;
 
 
@@ -20,9 +21,16 @@ public class CuotaDiariaRegla implements ReglaAntiAbuso{
     @Override 
     public void validar (SolicitudReporte solicitud, String ipHash){
 
-    if (repository.countByIpHashAndFechaAfter(ipHash, LocalDateTime.now().minusHours(24)) >= 15) {
-    throw new IllegalStateException("Has excedido la cuota diaria de reportes D:");
-
+    long intentosHoy = repository.countByIpHashAndResultadoAndFechaAfter(
+    ipHash,
+    "PERMITIDO",
+    LocalDateTime.now().minusHours(24)
+    );
+    if (intentosHoy >= 15) {
+    throw new ReglaAntiAbusoException(
+        "Has superado el límite diario de 15 reportes. Inténtalo mañana ;D",
+        86400
+        );
         }
     }
 }

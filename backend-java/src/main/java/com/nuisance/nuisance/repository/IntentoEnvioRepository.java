@@ -9,7 +9,7 @@ import com.nuisance.nuisance.model.IntentoEnvio;
 
 @Repository
 public interface IntentoEnvioRepository extends JpaRepository<IntentoEnvio, Long> {
-    Optional<IntentoEnvio> findFirstByIpHashOrderByFechaDesc(String ipHash);
+    Optional<IntentoEnvio> findFirstByIpHashAndResultadoOrderByFechaDesc(String ipHash, String resultado);  //corrigiendo error de bug q contabilizaba los no permitidos 
 
-    long countByIpHashAndFechaAfter(String ipHash, LocalDateTime fechaLimite);
+    long countByIpHashAndResultadoAndFechaAfter(String ipHash, String resultado, LocalDateTime fechaLimite);
 }

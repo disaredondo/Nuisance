@@ -4,6 +4,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import com.nuisance.nuisance.dto.SolicitudReporte;
 import com.nuisance.nuisance.repository.IntentoEnvioRepository;
+import com.nuisance.nuisance.exception.ReglaAntiAbusoException;
 import java.time.LocalDateTime;
 
 
@@ -17,12 +18,18 @@ public class CooldownRegla implements ReglaAntiAbuso{
     public CooldownRegla(IntentoEnvioRepository repository) {
     this.repository = repository;
 }
-    @Override 
-    public void validar (SolicitudReporte solicitud, String ipHash){
-
-    if (repository.countByIpHashAndFechaAfter(ipHash, LocalDateTime.now().minusMinutes(5)) > 0) {
-    throw new IllegalStateException("Espera al menos 5 minutos antes de enviar otro reporte :p");
-
-        }
+   @Override
+    public void validar(SolicitudReporte solicitud, String ipHash) {
+        repository.findFirstByIpHashAndResultadoOrderByFechaDesc(ipHash, "PERMITIDO")
+            .ifPresent(ultimo -> {
+                LocalDateTime puedeEnviarDesde = ultimo.getFecha().plusMinutes(5);
+                if (LocalDateTime.now().isBefore(puedeEnviarDesde)) {
+                    long segundosRestantes = java.time.Duration.between(LocalDateTime.now(), puedeEnviarDesde).getSeconds();
+                    throw new ReglaAntiAbusoException(
+                        "Espera al menos 5 minutos antes de enviar otro reporte :p",
+                        Math.max(1, segundosRestantes)
+                    );
+                }
+            });
     }
 }
