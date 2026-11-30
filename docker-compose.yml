@@ -26,18 +26,16 @@ services:
     build: ./backend-java
     container_name: gestion_incidencias_java
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8080:8080"
     environment:
-      - DB_URL=jdbc:postgresql://db:5432/${POSTGRES_DB} 
-      - DB_USER=api_java
-      - JAVA_DB_PASSWORD=${JAVA_DB_PASSWORD}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: api_java
+      SPRING_DATASOURCE_PASSWORD: ${JAVA_DB_PASSWORD}
+      IP_HASH_SECRET: ${IP_HASH_SECRET}
     depends_on:
       db:
         condition: service_healthy
     networks:
       - backnet
-
 volumes:
   postgres_data:
 

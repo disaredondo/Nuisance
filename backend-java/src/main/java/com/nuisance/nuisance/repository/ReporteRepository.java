@@ -11,21 +11,19 @@ import com.nuisance.nuisance.model.Reporte;
 @Repository
 public interface ReporteRepository extends JpaRepository<Reporte, Long> {
 
- @Query("""
-        SELECT COUNT(r) > 0 FROM Reporte r
-        WHERE r.categoria = :categoria
-          AND LOWER(r.descripcion) = LOWER(:descripcion)
-          AND r.latitud BETWEEN :latMin AND :latMax
-          AND r.longitud BETWEEN :lonMin AND :lonMax
-          AND r.fechaCreacion > :fechaLimite
-    """)
-    boolean yaExisteEnZona(
-        @Param("categoria") String categoria,
-        @Param("descripcion") String descripcion,
-        @Param("latMin") Double latMin,
-        @Param("latMax") Double latMax,
-        @Param("lonMin") Double lonMin,
-        @Param("lonMax") Double lonMax,
-        @Param("fechaLimite") LocalDateTime fechaLimite
+@Query("""
+    SELECT COUNT(r) > 0 FROM Reporte r
+    WHERE r.categoria = :categoria
+      AND LOWER(TRIM(r.descripcion)) = LOWER(TRIM(:descripcion))
+      AND r.fechaCreacion > :desde
+      AND ABS(r.ubicacion.latitud - :latitud) < 0.0005
+      AND ABS(r.ubicacion.longitud - :longitud) < 0.0005
+""")
+boolean yaExisteEnZona(
+    @Param("categoria") String categoria,
+    @Param("descripcion") String descripcion,
+    @Param("latitud") Double latitud,
+    @Param("longitud") Double longitud,
+    @Param("desde") LocalDateTime desde
     );
 }
