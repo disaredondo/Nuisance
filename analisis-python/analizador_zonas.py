@@ -47,7 +47,7 @@ def calcular_zonas_calientes():
         "resumen": {
             "total_reportes_analizados": int(len(df)),
             "zonas_detectadas": len(lista_zonas),
-            "reportes_ruido_aislados": total_ruido,
+            "puntos_aislados": total_ruido,
         },
         "zonas": lista_zonas,
     }

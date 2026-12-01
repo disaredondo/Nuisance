@@ -1,5 +1,6 @@
 import random
 import requests
+random.seed(42)
 
 API_URL = "http://localhost:8080/reportes" ; 
 
@@ -53,7 +54,7 @@ def poblar_via_api(total_zonas=360, total_ruido=40):
         contador_ip += 1
 
         resp = requests.post(API_URL, json=payload, headers={"X-Forwarded-For": ip_falsa})
-        if resp.status_code == 200:
+        if resp.status_code in (200, 201):
             enviados_ok += 1
         else:
             rechazados += 1
@@ -71,7 +72,7 @@ def poblar_via_api(total_zonas=360, total_ruido=40):
         contador_ip += 1
 
         resp = requests.post(API_URL, json=payload, headers={"X-Forwarded-For": ip_falsa})
-        if resp.status_code == 200:
+        if resp.status_code in (200, 201):
             enviados_ok += 1
         else:
             rechazados += 1

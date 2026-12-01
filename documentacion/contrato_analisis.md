@@ -18,7 +18,7 @@
   "resumen": {
     "total_reportes_analizados": 400,
     "zonas_detectadas": 4,
-    "reportes_ruido_aislados": 36
+    "puntos_dispersos": 36
   },
   "zonas": [
     {
