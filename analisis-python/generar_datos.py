@@ -1,6 +1,6 @@
 import random
 import requests
-random.seed(42)
+random.seed(666)
 
 API_URL = "http://localhost:8080/reportes" ; 
 
