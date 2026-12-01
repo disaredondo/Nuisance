@@ -1,3 +1,5 @@
 
 Diagramas/DiagramaClases/DIagramaClases.puml
 .env
+analisis-python/venv/
+__pycache__/
