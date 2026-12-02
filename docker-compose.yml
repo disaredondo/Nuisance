@@ -78,6 +78,28 @@ services:
       - dashboard
     networks:
       - frontnet
+  sembrador:
+    build: ./analisis-python
+    container_name: gestion_incidencias_sembrador
+    profiles:
+      - tools
+    environment:
+      API_URL: http://backend-java:8080/reportes
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+      backend-java:
+        condition: service_started
+    networks:
+      - backnet
+      - frontnet
 volumes:
   postgres_data:
 

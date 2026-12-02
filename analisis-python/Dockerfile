@@ -7,4 +7,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
+RUN groupadd --system appgroup && useradd --system --gid appgroup --create-home appuser \
+    && chown -R appuser:appgroup /app
+USER appuser
+
 CMD ["python", "-u", "main.py"]

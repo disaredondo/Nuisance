@@ -1,9 +1,9 @@
+import os
 import random
 import requests
 random.seed(666)
 
-API_URL = "http://localhost:8080/reportes" ; 
-
+API_URL = os.environ.get("API_URL", "http://localhost:8080/reportes")   
 ZONAS = [
     {"nombre": "Santa Coloma", "lat": 41.4515, "lon": 2.2081, "categoria_dominante": "RUIDO"},
     {"nombre": "Cerdanyola", "lat": 41.4875, "lon": 2.1550, "categoria_dominante": "BASURA"},
