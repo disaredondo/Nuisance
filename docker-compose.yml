@@ -3,8 +3,6 @@ services:
     image: postgres:16-alpine
     container_name: gestion_incidencias_db
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -36,9 +34,34 @@ services:
         condition: service_healthy
     networks:
       - backnet
+      - frontnet
+
+  analisis-python:
+    build: ./analisis-python
+    container_name: gestion_incidencias_python
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      PYTHON_DB_PASSWORD: ${PYTHON_DB_PASSWORD}
+      MODO_IA: ${MODO_IA:-reglas}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANALISIS_INTERVALO_SEG: 600
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backnet
+
 volumes:
   postgres_data:
 
 networks:
   backnet:
+    driver: bridge
+    internal: true
+  frontnet:
     driver: bridge
