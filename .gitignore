@@ -3,4 +3,4 @@ Diagramas/DiagramaClases/DIagramaClases.puml
 .env
 analisis-python/venv/
 __pycache__/
-.vscode/
+.vscode/docker-compose.override.yml
