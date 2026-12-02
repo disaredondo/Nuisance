@@ -56,6 +56,17 @@ services:
     networks:
       - backnet
 
+  dashboard:
+    build: ./dashboard
+    container_name: gestion_incidencias_dashboard
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: http://backend-java:8080
+    depends_on:
+      - backend-java
+    networks:
+      - frontnet
+
 volumes:
   postgres_data:
 
