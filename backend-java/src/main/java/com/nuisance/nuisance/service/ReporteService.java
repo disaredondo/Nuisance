@@ -6,6 +6,7 @@ import com.nuisance.nuisance.dto.SolicitudReporte;
 import com.nuisance.nuisance.model.Reporte;
 import com.nuisance.nuisance.repository.ReporteRepository;
 import org.springframework.stereotype.Service;
+import java.util.List;
 
 @Service
 public class ReporteService {
@@ -25,7 +26,7 @@ public class ReporteService {
             throw new IllegalArgumentException("La categoria es obligatoria");
         }
 
-        // 1. Pasa el filtro anti-abuso (si falla algo, lanza excepción y registra RECHAZADO)
+        // 1. Pasa el filtro anti-abuso (si falla algo, lanza excepcion y registra RECHAZADO)
         validadorAntiAbuso.validar(solicitud, ipHash);
 
         // 2. Construye y valida el objeto de dominio
@@ -70,5 +71,9 @@ public class ReporteService {
         validadorAntiAbuso.registrarPermitido(ipHash);
 
         return guardado;
+    }
+
+    public List<Reporte> listarReportes() {
+        return repository.findAllByOrderByFechaCreacionDesc();
     }
 }

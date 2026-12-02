@@ -1,5 +1,6 @@
 package com.nuisance.nuisance.controller;
 
+import java.util.List;
 import org.springframework.web.bind.annotation.*;
 import com.nuisance.nuisance.antiabuso.IpHasher;
 import com.nuisance.nuisance.dto.SolicitudReporte;
@@ -23,5 +24,10 @@ public class ReporteController {
     public Reporte crearReporte(@RequestBody SolicitudReporte solicitud, HttpServletRequest request) {
         String ipHash = ipHasher.hash(request);
         return service.crearReporte(solicitud, ipHash);
+    }
+
+    @GetMapping
+    public List<Reporte> listarReportes() {
+        return service.listarReportes();
     }
 }
