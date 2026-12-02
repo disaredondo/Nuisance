@@ -9,13 +9,10 @@ import java.util.List;
 
 import com.nuisance.nuisance.model.Reporte;
 
-/**
- * ReporteRepository
- */
 @Repository
 public interface ReporteRepository extends JpaRepository<Reporte, Long> {
 
-    List<Reporte> findAllByOrderByFechaCreacionDesc();
+    List<Reporte> findTop200ByOrderByFechaCreacionDesc();
 
     @Query("""
         SELECT COUNT(r) > 0 FROM Reporte r
@@ -32,13 +29,4 @@ public interface ReporteRepository extends JpaRepository<Reporte, Long> {
         @Param("longitud") Double longitud,
         @Param("desde") LocalDateTime desde
     );
-
-    @Query(value = """
-        SELECT CAST(datos_json AS text)
-        FROM analisis_resultados
-        WHERE UPPER(tipo_analisis) = UPPER(:tipo)
-        ORDER BY fecha_generacion DESC
-        LIMIT 1
-        """, nativeQuery = true)
-    String obtenerUltimoAnalisisJson(@Param("tipo") String tipo);
 }

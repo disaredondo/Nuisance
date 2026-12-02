@@ -1,17 +1,17 @@
 package com.nuisance.nuisance.controller;
 
+import com.nuisance.nuisance.repository.AnalisisRepository;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.nuisance.nuisance.repository.ReporteRepository;
 
 @RestController
 @RequestMapping("/analisis")
 public class AnalisisController {
 
-    private final ReporteRepository repository;
+    private final AnalisisRepository repository;
 
-    public AnalisisController(ReporteRepository repository) {
+    public AnalisisController(AnalisisRepository repository) {
         this.repository = repository;
     }
 

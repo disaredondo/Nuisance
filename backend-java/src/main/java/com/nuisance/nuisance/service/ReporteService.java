@@ -73,7 +73,7 @@ public class ReporteService {
         return guardado;
     }
 
-    public List<Reporte> listarReportes() {
-        return repository.findAllByOrderByFechaCreacionDesc();
+  public List<Reporte> listarReportes() {
+    return repository.findTop200ByOrderByFechaCreacionDesc();
     }
 }
