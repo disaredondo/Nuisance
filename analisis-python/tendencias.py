@@ -1,3 +1,4 @@
+import itertools
 import pandas as pd
 from psycopg.types.json import Json
 import db
@@ -12,16 +13,28 @@ def calcular_tendencias() -> dict:
     df["zona"] = df.apply(lambda fila: asignar_zona(fila["latitud"], fila["longitud"]), axis=1)
     df["semana"] = pd.to_datetime(df["fecha_creacion"]).dt.to_period("W").astype(str)
 
-    conteos = df.groupby(["zona", "categoria", "semana"]).size().reset_index(name="conteo")
-    semana_actual = conteos["semana"].max()
+    semanas = sorted(df["semana"].unique())
+    semana_actual = semanas[-1]
 
-    if conteos["semana"].nunique() < 3:
+    if len(semanas) < 3:
         return {
             "estado": "historico_insuficiente",
             "semana_analizada": semana_actual,
             "anomalias": [],
             "resumen_semanal": [],
         }
+
+    # Rejilla completa para que las semanas con 0 reportes cuenten como 0 y no falseen media/desviación
+    zonas = df["zona"].unique()
+    categorias = df["categoria"].unique()
+    rejilla = pd.DataFrame(
+        list(itertools.product(zonas, categorias, semanas)),
+        columns=["zona", "categoria", "semana"],
+    )
+
+    conteos_reales = df.groupby(["zona", "categoria", "semana"]).size().reset_index(name="conteo")
+    conteos = rejilla.merge(conteos_reales, on=["zona", "categoria", "semana"], how="left").fillna({"conteo": 0})
+    conteos["conteo"] = conteos["conteo"].astype(int)
 
     anomalias = []
     resumen_semanal = []
@@ -61,7 +74,6 @@ def calcular_tendencias() -> dict:
         "anomalias": anomalias,
         "resumen_semanal": resumen_semanal,
     }
-
 
 def guardar_tendencias(resultado: dict) -> None:
     with db.obtener_conexion() as conn:

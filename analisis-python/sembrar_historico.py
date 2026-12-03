@@ -67,11 +67,11 @@ with psycopg.connect(
     host=os.getenv("DB_HOST", "127.0.0.1"),
     port=os.getenv("DB_PORT", "5432"),
     dbname=os.getenv("POSTGRES_DB", "reportes_db"),
-    user="postgres",
+    user=os.getenv("POSTGRES_USER", "postgres"),
     password=os.environ["POSTGRES_PASSWORD"],
 ) as conn:
     with conn.cursor() as cur:
-        cur.execute("TRUNCATE TABLE reportes, analisis_resultados RESTART IDENTITY;")
+        #cur.execute("TRUNCATE TABLE reportes, analisis_resultados RESTART IDENTITY;")  # Descomentar si quieres limpiar la tabla antes de insertar
         cur.executemany(
             """
             INSERT INTO reportes (categoria, descripcion, latitud, longitud, fecha_creacion, detalles_json)
