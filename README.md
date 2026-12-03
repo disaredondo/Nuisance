@@ -35,9 +35,9 @@ flowchart LR
 
 ## Puntos clave
 
-* **POO y Patrones en Java:** Jerarquía de reportes (`Reporte` $\rightarrow$ `ReporteRuido`, `ReporteBasura`, `ReporteMobiliarioRoto`), patrón **Repository** y motor anti-abuso con patrón **Strategy** (`Honeypot`, `Cooldown` 5 min, `CuotaDiaria` 15/24 h y `Duplicados` por similitud).
+* **POO y Patrones en Java:** Jerarquía de reportes (`Reporte` $\rightarrow$ `ReporteRuido`, `ReporteBasura`, `ReporteMobiliarioRoto`), patrón **Repository** y motor anti-abuso con patrón **Strategy** (`Honeypot`, `Cooldown` 5 min, `CuotaDiaria` 15/24 h y duplicados exactos en la misma zona durante 24 h).
 * **Privacidad y Seguridad (RGPD):** Nunca se almacenan IPs en claro (solo *hash* HMAC-SHA256); la red `backnet` es interna (`internal: true`) y cada servicio usa su propio usuario SQL sin permisos de borrado.
-* **IA con Disponibilidad Degradada:** Clasificación de urgencia con estrategia intercambiable (`MODO_IA=reglas` o `llm`) y *fallback* automático a reglas locales sin conexión externa.
+* **IA con Disponibilidad Degradada:** Clasificación de urgencia con estrategia intercambiable (`MODO_IA=reglas` o `llm`)modo llm opcional (requiere dar salida a internet al worker)*fallback* automático a reglas locales sin conexión externa.
 
 ---
 
