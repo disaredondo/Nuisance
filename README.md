@@ -35,28 +35,44 @@ flowchart LR
 
 ## Puntos clave
 
-* **POO y Patrones en Java:** Jerarquía de reportes (`Reporte` $\rightarrow$ `ReporteRuido`, `ReporteBasura`, `ReporteMobiliarioRoto`), patrón **Repository** y motor anti-abuso con patrón **Strategy** (`Honeypot`, `Cooldown` 5 min, `CuotaDiaria` 15/24 h y duplicados exactos en la misma zona durante 24 h).
+* **POO y Patrones en Java:** Jerarquía de reportes (`Reporte` $\rightarrow$ `ReporteRuido`, `ReporteBasura`, `ReporteMobiliarioRoto`), patrón **Repository** y motor anti-abuso con patrón **Strategy** (`Honeypot`, `Cooldown` 5 min, `CuotaDiaria` 15/24 h y `Duplicados` exactos en la misma zona durante 24 h).
 * **Privacidad y Seguridad (RGPD):** Nunca se almacenan IPs en claro (solo *hash* HMAC-SHA256); la red `backnet` es interna (`internal: true`) y cada servicio usa su propio usuario SQL sin permisos de borrado.
-* **IA con Disponibilidad Degradada:** Clasificación de urgencia con estrategia intercambiable (`MODO_IA=reglas` o `llm`)modo llm opcional (requiere dar salida a internet al worker)*fallback* automático a reglas locales sin conexión externa.
+* **Clasificación de Urgencia:** Estrategia intercambiable (`MODO_IA=reglas` por defecto en local, o modo `llm` opcional que requiere dar salida a internet al *worker*).
 
 ---
 
 ## Arranque rápido
 
 ```bash
-# 1. Clonar y configurar entorno
+# 1. Clonar el repositorio y crear el archivo de entorno
 git clone [https://github.com/disaredondo/Nuisance.git](https://github.com/disaredondo/Nuisance.git) && cd Nuisance
 cp .env.example .env
+# Edita .env antes de arrancar: cambia las contraseñas de BD y IP_HASH_SECRET
 
 # 2. Levantar los 5 contenedores
 docker compose up -d --build
 
-# 3. Cargar datos de demostración y lanzar análisis inicial
+# 3. Poblar datos de demostración e histórico de 6 semanas (necesario para el z-score)
 docker compose --profile tools run --rm sembrador python generar_datos.py
+docker compose --profile tools run --rm sembrador python sembrar_historico.py
+
+# 4. Ejecutar el ciclo inicial de análisis (DBSCAN, z-score y urgencia)
 docker compose restart analisis-python
 ```
 
 Accede a la aplicación en **`http://localhost`**.
+
+> **Nota sobre pruebas en local:** Al ejecutar en local o bajo Docker Desktop, todos los navegadores entran a Nginx a través de la pasarela interna de Docker y comparten la misma IP, por lo que el *cooldown* de 5 minutos actúa de forma global durante las pruebas. En un servidor Linux nativo, Nginx propaga la IP pública real de cada cliente.
+
+### Detener o reiniciar desde cero
+
+```bash
+# Detener los contenedores conservando los datos
+docker compose down
+
+# Detener y borrar el volumen de PostgreSQL para empezar limpio (elimina todos los datos)
+docker compose down -v
+```
 
 ---
 
