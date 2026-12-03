@@ -45,7 +45,7 @@ flowchart LR
 
 ```bash
 # 1. Clonar el repositorio y crear el archivo de entorno
-git clone [https://github.com/disaredondo/Nuisance.git](https://github.com/disaredondo/Nuisance.git) && cd Nuisance
+git clone https://github.com/disaredondo/Nuisance.git && cd Nuisance
 cp .env.example .env
 # Edita .env antes de arrancar: cambia las contraseñas de BD y IP_HASH_SECRET
 
